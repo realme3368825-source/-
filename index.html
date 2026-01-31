@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>โครงงานทรายแมวอัจฉริยะ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #f1f1f1, #d9d9d9);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    p {
+      color: #555;
+      line-height: 1.6;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    input {
+      margin-top: 8px;
+      padding: 10px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin: 15px 0;
+      padding: 15px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+      background: #4d4d4d;
+      color: white;
+    }
+
+    .btn:hover {
+      background: #222;
+      transform: scale(1.03);
+    }
+
+    .back {
+      background: #888;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result {
+      margin-top: 20px;
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 12px;
+      color: #333;
+    }
+
+    a {
+      color: #0066cc;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- หน้าแรก -->
+    <div id="home">
+      <h1>โครงงานทรายแมวอัจฉริยะ</h1>
+      <p>กรุณาเลือกหัวข้อที่ต้องการใช้งาน</p>
+      <button class="btn" onclick="showPage('mix')">1. ทรายแมวผสม EM</button>
+      <button class="btn" onclick="showPage('separate')">2. ทรายแมวแยกหัวเชื้อ EM</button>
+      <button class="btn" onclick="showPage('historyPage'); loadHistory();">3. ประวัติการเปลี่ยนทราย</button>
+    </div>
+     
+
+    <!-- หัวข้อ 1 -->
+    <div id="mix" class="hidden">
+      <h1>ทรายแมวผสม EM</h1>
+      <p>กรอกวันที่ผลิตทรายแมว เพื่อคำนวณวันแจ้งเตือนเปลี่ยนทราย (7 วัน)</p>
+
+      <label>อีเมลสำหรับรับแจ้งเตือน</label>
+      <input type="email" id="mixEmail" placeholder="example@gmail.com" />
+
+      <label>วันที่ผลิต</label>
+      <input type="date" id="mixDate" />
+
+      <button class="btn" onclick="calculateMix()">คำนวณวันแจ้งเตือน</button>
+
+      <div id="mixResult" class="result hidden"></div>
+
+      <button class="btn back" onclick="goHome()">กลับหน้าแรก</button>
+    </div>
+
+    <!-- หัวข้อ 2 -->
+    <div id="separate" class="hidden">
+      <h1>ทรายแมวแยกหัวเชื้อ EM</h1>
+      <p>กรอกวันและเวลาที่ฉีดหัวเชื้อ EM</p>
+
+      <label>อีเมลสำหรับรับแจ้งเตือน</label>
+      <input type="email" id="separateEmail" placeholder="example@gmail.com" />
+
+      <label>วันและเวลาที่ฉีดหัวเชื้อ EM</label>
+      <input type="datetime-local" id="separateDate" />
+
+      <button class="btn" onclick="calculateSeparate()">คำนวณวันแจ้งเตือน</button>
+
+      <div id="separateResult" class="result hidden"></div>
+
+      <button class="btn back" onclick="goHome()">กลับหน้าแรก</button>
+    
+          </div>
+
+    <!-- หน้า ประวัติ -->
+    <div id="historyPage" class="hidden">
+      <h1>ประวัติการเปลี่ยนทราย</h1>
+      <p>แสดงข้อมูลการแจ้งเตือนและการเปลี่ยนทรายย้อนหลัง</p>
+
+      <!-- ตารางประวัติ -->
+      <div id="historySection" class="result hidden">
+        <h2>ประวัติการแจ้งเตือน</h2>
+        <table id="historyTable" style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th style="border-bottom:1px solid #ccc; padding:8px;">ประเภท</th>
+              <th style="border-bottom:1px solid #ccc; padding:8px;">อีเมล</th>
+              <th style="border-bottom:1px solid #ccc; padding:8px;">รายละเอียด</th>
+              <th style="border-bottom:1px solid #ccc; padding:8px;">วันที่บันทึก</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <button class="btn back" onclick="clearHistory()">ล้างประวัติ</button>
+      </div>
+
+      <button class="btn back" onclick="goHome()">กลับหน้าแรก</button>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    function showPage(page) {
+      const pages = ["home", "mix", "separate", "historyPage"];
+      pages.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+
+      const target = document.getElementById(page);
+      if (target) target.classList.remove("hidden");
+    }
+
+    function goHome() {
+      document.getElementById("mix").classList.add("hidden");
+      document.getElementById("separate").classList.add("hidden");
+      document.getElementById("historyPage").classList.add("hidden");
+      document.getElementById("home").classList.remove("hidden");
+    }
+
+    function loadHistory() {
+      const data = JSON.parse(localStorage.getItem("catSandHistory") || "[]");
+      const tableBody = document.querySelector("#historyTable tbody");
+      tableBody.innerHTML = "";
+      data.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="padding:6px;">${row.type}</td>
+          <td style="padding:6px;">${row.email}</td>
+          <td style="padding:6px;">${row.detail}</td>
+          <td style="padding:6px;">${row.date}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+      document.getElementById("historySection").classList.remove("hidden");
+    }
+
+    function saveHistory(type, email, detail) {
+      const data = JSON.parse(localStorage.getItem("catSandHistory") || "[]");
+      data.push({
+        type: type,
+        email: email,
+        detail: detail,
+        date: new Date().toLocaleString("th-TH")
+      });
+      localStorage.setItem("catSandHistory", JSON.stringify(data));
+      loadHistory();
+    }
+
+    function clearHistory() {
+      if (confirm("ต้องการล้างประวัติทั้งหมดหรือไม่?")) {
+        localStorage.removeItem("catSandHistory");
+        loadHistory();
+      }
+    }
+
+    function addDays(date, days) {
+      const result = new Date(date);
+      result.setDate(result.getDate() + days);
+      return result;
+    }
+
+    function formatDate(date) {
+      return date.toLocaleString("th-TH");
+    }
+
+    function calculateMix() {
+      const email = document.getElementById("mixEmail").value;
+      if (!email) {
+        alert("กรุณากรอกอีเมลสำหรับรับแจ้งเตือน");
+        return;
+      }
+      const dateInput = document.getElementById("mixDate").value;
+      if (!dateInput) {
+        alert("กรุณาเลือกวันที่ผลิต");
+        return;
+      }
+
+      const baseDate = new Date(dateInput);
+      const notifyDate = addDays(baseDate, 7);
+
+      const message = `ถึงเวลาควรเปลี่ยนทรายแมวแล้ว (${formatDate(notifyDate)})`;
+
+      const mailLink = `mailto:?subject=แจ้งเตือนเปลี่ยนทรายแมว&body=${encodeURIComponent(message)}`;
+
+      sendEmail(message, email);
+      saveHistory("ทรายแมวแยกหัวเชื้อ EM", email, message);
+      saveHistory("ทรายแมวผสม EM", email, message);
+
+      const resultDiv = document.getElementById("mixResult");
+      resultDiv.classList.remove("hidden");
+      resultDiv.innerHTML = `
+        <p><strong>วันแจ้งเตือนเปลี่ยนทราย:</strong><br>${formatDate(notifyDate)}</p>
+        <p>กดด้านล่างเพื่อส่งแจ้งเตือนทางอีเมล (เปิดแอปเมลของคุณ)</p>
+        <a href="${mailLink}">📧 ส่งแจ้งเตือนทางอีเมล</a>
+        <p style="margin-top:10px; font-size:14px; color:#666;">
+          * การส่ง SMS หรือแจ้งเตือนอัตโนมัติจริง ต้องใช้เซิร์ฟเวอร์และ API เพิ่ม (เช่น Twilio / Email Server)
+        </p>
+      `;
+    }
+
+    function calculateSeparate() {
+      const email = document.getElementById("separateEmail").value;
+      if (!email) {
+        alert("กรุณากรอกอีเมลสำหรับรับแจ้งเตือน");
+        return;
+      }
+      const dateInput = document.getElementById("separateDate").value;
+      if (!dateInput) {
+        alert("กรุณาเลือกวันและเวลา");
+        return;
+      }
+
+      const baseDate = new Date(dateInput);
+      const emDate = addDays(baseDate, 7);
+      const changeSandDate = addDays(baseDate, 14);
+
+      const message = `แจ้งเตือน:\nฉีดหัวเชื้อ EM ใหม่: ${formatDate(emDate)}\nเปลี่ยนทรายแมวใหม่: ${formatDate(changeSandDate)}`;
+
+      const mailLink = `mailto:?subject=แจ้งเตือนทรายแมวอัจฉริยะ&body=${encodeURIComponent(message)}`;
+
+      sendEmail(message, email);
+      saveHistory("ทรายแมวผสม EM", email, message);
+
+      const resultDiv = document.getElementById("separateResult");
+      resultDiv.classList.remove("hidden");
+      resultDiv.innerHTML = `
+        <p><strong>วันฉีดหัวเชื้อ EM ใหม่:</strong><br>${formatDate(emDate)}</p>
+        <p><strong>วันเปลี่ยนทรายแมวใหม่:</strong><br>${formatDate(changeSandDate)}</p>
+        <p>กดด้านล่างเพื่อส่งแจ้งเตือนทางอีเมล</p>
+        <a href="${mailLink}">📧 ส่งแจ้งเตือนทางอีเมล</a>
+        <p style="margin-top:10px; font-size:14px; color:#666;">
+          * การส่ง SMS หรือแจ้งเตือนอัตโนมัติจริง ต้องใช้เซิร์ฟเวอร์และ API เพิ่ม (เช่น Twilio / Email Server)
+        </p>
+      `;
+    }
+  </script>
+  <!-- EmailJS -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>
+    (function(){
+      emailjs.init("e1fq8yHoljMDtV890");
+    })();
+
+    function sendEmail(message, email) {
+      emailjs.send("service_arqhvpj", "template_4c0qgdx", {
+        message: message,
+        to_email: email
+      }).then(function() {
+        alert("ส่งอีเมลแจ้งเตือนเรียบร้อยแล้ว!");
+      }, function(error) {
+        alert("ส่งไม่สำเร็จ: " + error.text);
+      });
+    }
+  </script>
+</body>
+</html>
